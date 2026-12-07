@@ -3,7 +3,9 @@
 import os # Acessa os arquivos do sistema
 import unicodedata # Remove caracteres especiais
 import uuid # Gera um ID único para solicitar uma reunião do Google Meet
-from datetime import datetime # Trabalhar com datas
+import base64
+from email.mime.text import MIMEText
+from datetime import datetime, timedelta # Trabalhar com datas
 from google.auth.exceptions import RefreshError # Trata erros de autenticação
 from google.auth.transport.requests import Request # Faz requisições para a API do Google
 from google.oauth2.credentials import Credentials # Trabalha com credenciais do Google
@@ -13,8 +15,9 @@ from googleapiclient.discovery import build # Constrói o serviço da API do Goo
 # Etapa 2: Criar escopo de autenticação
 SCOPES = [
     'https://www.googleapis.com/auth/spreadsheets', # Acesso à planilha do Google
-    'https://www.googleapis.com/auth/calendar.events' # Acesso aos eventos do Google Calendar
+    'https://www.googleapis.com/auth/calendar.events', # Acesso aos eventos do Google Calendar
 ]
+GMAIL_SCOPES = ['https://www.googleapis.com/auth/gmail.send']
 
 # Dicionário com os nomes das colunas na planilha
 CAMPOS_DA_PLANILHA = {
@@ -27,38 +30,52 @@ CAMPOS_DA_PLANILHA = {
 }
 
 # Etapa 3: Função para autenticar e criar o serviço da API do Google
-def autenticar_google():
-    """Autentica na API do Google e retorna as credenciais."""
+def _autenticar_google(escopos, arquivo_token):
+    """Autentica um conjunto isolado de APIs do Google."""
     credentials = None # Variável para armazenar as credenciais do Google
 
-    if os.path.exists('token.json'):
+    if os.path.exists(arquivo_token):
         # Carrega as credenciais do arquivo de token
         credentials = Credentials.from_authorized_user_file(
-            'token.json', SCOPES
+            arquivo_token, escopos
         )
+        if not credentials.has_scopes(escopos):
+            credentials = None
 
     if credentials and credentials.expired and credentials.refresh_token:
         # Verifica se as credenciais expiraram
         try:
             credentials.refresh(Request()) # Atualiza as credenciais
         except RefreshError as erro:
-            # Verifica se ocorreu um erro de concessão inválida
-            if "invalid_grant" not in str(erro):
+            # Tokens emitidos antes da inclusão do Gmail não podem receber
+            # novos escopos durante o refresh. Nesse caso, refaz o OAuth.
+            erro_oauth = str(erro).lower()
+            if not any(codigo in erro_oauth for codigo in ("invalid_grant", "invalid_scope")):
                 raise
             credentials = None # Força uma nova autenticação
 
     if not credentials or not credentials.valid:
         # Cria o fluxo de autenticação
         fluxo = InstalledAppFlow.from_client_secrets_file(
-            'credentials.json', SCOPES
+            'credentials.json', escopos
         )
         credentials = fluxo.run_local_server(port=0)
 
     # Salva as credenciais no arquivo de token
-    with open('token.json', 'w') as arquivo_token:
-        arquivo_token.write(credentials.to_json())
+    with open(arquivo_token, 'w') as arquivo:
+        arquivo.write(credentials.to_json())
 
     return credentials # Retorna as credenciais
+
+
+def autenticar_google():
+    """Autentica Calendar e Sheets sem depender da permissão do Gmail."""
+    return _autenticar_google(SCOPES, 'token.json')
+
+
+def autenticar_gmail():
+    """Autentica o Gmail em um token independente."""
+    return _autenticar_google(GMAIL_SCOPES, 'token_gmail.json')
 
 
 # Etapa 4: Agendar entrevista no Google Calendar
@@ -110,6 +127,133 @@ def agendar_entrevista_com_meet(
     link_meet = evento_criado.get("hangoutLink") # Obtém o link do Google Meet
 
     return link_meet
+
+
+def listar_eventos_agenda(data_inicio, data_fim):
+    """Lista eventos do calendário principal dentro de um intervalo."""
+    servico = build('calendar', 'v3', credentials=autenticar_google())
+    resposta = servico.events().list(
+        calendarId='primary', timeMin=data_inicio.isoformat(),
+        timeMax=data_fim.isoformat(), singleEvents=True, orderBy='startTime'
+    ).execute()
+    return resposta.get("items", [])
+
+
+def buscar_evento_entrevista(nome_candidato):
+    """Encontra a entrevista futura mais próxima pelo nome do candidato."""
+    agora = datetime.now().astimezone()
+    termo = nome_candidato.casefold().strip()
+    eventos = listar_eventos_agenda(agora, agora + timedelta(days=365))
+    return next((evento for evento in eventos
+                 if termo in evento.get("summary", "").casefold()
+                 and "entrevista" in evento.get("summary", "").casefold()), None)
+
+
+def remarcar_entrevista(evento_id, data_hora_inicio, data_hora_fim):
+    """Atualiza os horários de um evento e avisa os participantes."""
+    servico = build('calendar', 'v3', credentials=autenticar_google())
+    evento = servico.events().get(calendarId='primary', eventId=evento_id).execute()
+    evento["start"] = {"dateTime": data_hora_inicio, "timeZone": "America/Sao_Paulo"}
+    evento["end"] = {"dateTime": data_hora_fim, "timeZone": "America/Sao_Paulo"}
+    return servico.events().update(
+        calendarId='primary', eventId=evento_id, body=evento, sendUpdates='all'
+    ).execute()
+
+
+def cancelar_entrevista(evento_id):
+    """Cancela um evento e avisa os participantes."""
+    servico = build('calendar', 'v3', credentials=autenticar_google())
+    servico.events().delete(
+        calendarId='primary', eventId=evento_id, sendUpdates='all'
+    ).execute()
+    return True
+
+
+def enviar_email_recrutamento(destinatario, assunto, corpo):
+    """Envia uma comunicação previamente aprovada pelo recrutador."""
+    mensagem = MIMEText(corpo, "plain", "utf-8")
+    mensagem["to"] = destinatario
+    mensagem["subject"] = assunto
+    bruto = base64.urlsafe_b64encode(mensagem.as_bytes()).decode("utf-8")
+    servico = build('gmail', 'v1', credentials=autenticar_gmail())
+    return servico.users().messages().send(
+        userId='me', body={"raw": bruto}
+    ).execute()
+
+
+def atualizar_status_candidato(id_planilha, nome_candidato, novo_status):
+    """Atualiza o status do registro mais recente do candidato na planilha."""
+    servico = build('sheets', 'v4', credentials=autenticar_google())
+    planilha = servico.spreadsheets().get(
+        spreadsheetId=id_planilha,
+        fields="sheets(properties(sheetId,title))"
+    ).execute()
+    aba = next(
+        (item for item in planilha.get("sheets", [])
+         if item.get("properties", {}).get("sheetId") == 0),
+        None,
+    )
+    if not aba:
+        raise ValueError("Aba da planilha não encontrada.")
+
+    nome_aba = aba["properties"]["title"]
+    nome_aba_escapado = nome_aba.replace("'", "''")
+    resposta = servico.spreadsheets().values().get(
+        spreadsheetId=id_planilha,
+        range=f"'{nome_aba_escapado}'!A:Z",
+    ).execute()
+    linhas = resposta.get("values", [])
+    if not linhas:
+        raise ValueError("A planilha não possui registros.")
+
+    def normalizar_valor(texto):
+        texto = unicodedata.normalize("NFKD", str(texto))
+        return "".join(
+            caractere for caractere in texto
+            if not unicodedata.combining(caractere)
+        ).strip().casefold().replace(" ", "")
+
+    cabecalhos = [normalizar_valor(valor) for valor in linhas[0]]
+
+    def encontrar_coluna(campo):
+        alternativas = {normalizar_valor(item) for item in CAMPOS_DA_PLANILHA[campo]}
+        return next(
+            (indice for indice, cabecalho in enumerate(cabecalhos)
+             if cabecalho in alternativas),
+            None,
+        )
+
+    coluna_nome = encontrar_coluna("nome")
+    coluna_status = encontrar_coluna("status")
+    if coluna_nome is None or coluna_status is None:
+        raise ValueError("A planilha precisa ter as colunas Nome e Status.")
+
+    nome_procurado = normalizar_valor(nome_candidato)
+    numero_linha = next(
+        (indice for indice in range(len(linhas) - 1, 0, -1)
+         if coluna_nome < len(linhas[indice])
+         and nome_procurado in normalizar_valor(linhas[indice][coluna_nome])),
+        None,
+    )
+    if numero_linha is None:
+        raise ValueError(f"Candidato '{nome_candidato}' não encontrado na planilha.")
+
+    def letra_coluna(indice):
+        resultado = ""
+        indice += 1
+        while indice:
+            indice, resto = divmod(indice - 1, 26)
+            resultado = chr(65 + resto) + resultado
+        return resultado
+
+    celula = f"'{nome_aba_escapado}'!{letra_coluna(coluna_status)}{numero_linha + 1}"
+    servico.spreadsheets().values().update(
+        spreadsheetId=id_planilha,
+        range=celula,
+        valueInputOption="USER_ENTERED",
+        body={"values": [[novo_status]]},
+    ).execute()
+    return "Status do candidato atualizado com sucesso."
 
 
 # Etapa 5: Registrar candidato na planilha

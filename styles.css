@@ -26,7 +26,7 @@
 }
 
 .block-container {
-    max-width: 1180px;
+    max-width: 1320px;
     padding-top: 2.5rem;
     padding-bottom: 4rem;
 }
@@ -147,4 +147,400 @@ h2 {
 
 hr {
     border-color: var(--line);
+}
+
+[data-baseweb="tab-list"] { gap: 1.5rem; border-bottom: 1px solid var(--line); }
+[data-baseweb="tab"] { min-height: 3rem; font-weight: 650; }
+[data-testid="stMetric"] {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 1rem 1.1rem;
+}
+
+.day-heading {
+    display: flex; align-items: center; justify-content: space-between;
+    color: var(--muted); padding: .8rem .2rem;
+    border-bottom: 1px solid var(--line); margin-top: .7rem;
+}
+
+.calendar-scroll {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: scroll;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    scrollbar-gutter: stable;
+    padding-bottom: .75rem;
+    scrollbar-width: auto;
+    scrollbar-color: #7f90ae #e8edf5;
+}
+
+[data-testid="stDialog"] [data-testid="stMarkdownContainer"]:has(.calendar-scroll) {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+
+[data-testid="stDialog"] [data-testid="stElementContainer"]:has(.calendar-scroll),
+[data-testid="stDialog"] [data-testid="stMarkdown"]:has(.calendar-scroll) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 230px);
+    gap: .55rem;
+    box-sizing: border-box;
+    width: max-content;
+    min-width: max-content;
+}
+
+.calendar-day {
+    min-width: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.calendar-scroll::-webkit-scrollbar { height: 12px; }
+.calendar-scroll::-webkit-scrollbar-track {
+    background: #e8edf5;
+    border-radius: 999px;
+}
+.calendar-scroll::-webkit-scrollbar-thumb {
+    background-color: var(--accent) !important;
+    border: 3px solid #e8edf5;
+    border-radius: 999px;
+}
+.day-heading span { font-size: .75rem; font-weight: 750; letter-spacing: .08em; }
+.day-heading span small {
+    display: block;
+    margin-top: .2rem;
+    color: var(--accent);
+    font-size: .58rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.day-heading strong { color: var(--ink); font-size: .9rem; }
+.day-heading.hoje strong { color: var(--accent); }
+
+.calendar-event {
+    display: flex; flex-direction: column; gap: .25rem; min-height: 74px;
+    margin-top: .65rem; padding: .7rem .75rem; border-radius: 9px;
+    border-left: 3px solid #8b9ab5; background: #eef2f8;
+    color: var(--ink); font-size: .82rem;
+}
+.calendar-event.interview { background: #edf1ff; border-left-color: var(--accent); }
+.calendar-event b { font-size: .75rem; color: var(--accent); }
+.calendar-event.busy b { color: #52647f; }
+.calendar-event span { line-height: 1.35; }
+
+.empty-day {
+    min-height: 74px; margin-top: .65rem; padding: .9rem .7rem;
+    border: 1px dashed #d7deea; border-radius: 9px;
+    color: var(--muted); font-size: .82rem;
+}
+.free-slots {
+    margin-top: .7rem; padding: .65rem .7rem; background: #effaf5;
+    color: #39725d; border-radius: 9px; font-size: .75rem; line-height: 1.55;
+}
+.weekend-label {
+    margin-top: 1.2rem;
+    color: var(--muted);
+    font-size: .78rem;
+    font-weight: 750;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+/* Duas grades independentes: 5 dias úteis e 2 dias de fim de semana. */
+.calendar-rows {
+    box-sizing: border-box;
+    width: calc(100vw - 4rem);
+    max-width: calc(100vw - 4rem);
+    min-width: 0;
+    overflow-x: auto;
+    padding-bottom: .5rem;
+}
+
+.weekdays-grid,
+.weekend-grid {
+    display: grid;
+    gap: .75rem;
+    width: 100%;
+    min-width: 900px;
+}
+
+.weekdays-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.weekend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.calendar-day-panel {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    overflow-wrap: anywhere;
+}
+
+/* Visão semanal única em lista: todos os sete dias sempre visíveis. */
+.agenda-week-list {
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+    width: calc(100vw - 4rem);
+    max-width: calc(100vw - 4rem);
+}
+
+.agenda-day-row {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: .8rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+.agenda-day-row.selecionado {
+    border-color: #c7d3ff;
+    background: #f5f7ff;
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.agenda-day-date { display: flex; flex-direction: column; gap: .25rem; }
+.agenda-day-date b { color: var(--muted); font-size: .75rem; letter-spacing: .08em; }
+.agenda-day-date strong { color: var(--ink); font-size: .95rem; }
+.selected-badge { color: var(--accent); font-size: .7rem; font-weight: 700; }
+.agenda-day-content { display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
+
+.agenda-list-event {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: .7rem;
+    padding: .55rem .7rem;
+    border-radius: 8px;
+    border-left: 3px solid #8b9ab5;
+    background: #eef2f8;
+    color: var(--ink);
+    font-size: .84rem;
+}
+.agenda-list-event.interview { border-left-color: var(--accent); background: #edf1ff; }
+.agenda-list-event b { color: var(--accent); font-size: .78rem; }
+.agenda-no-events { color: var(--muted); font-size: .85rem; padding: .2rem 0; }
+.agenda-free { color: #39725d; font-size: .78rem; line-height: 1.5; }
+
+@media (max-width: 700px) {
+    .agenda-week-list { width: calc(100vw - 2rem); max-width: calc(100vw - 2rem); }
+    .agenda-day-row { grid-template-columns: 1fr; gap: .55rem; }
+    .agenda-list-event { grid-template-columns: 1fr; gap: .2rem; }
+}
+
+/* Campos somente leitura do candidato com contraste acessível. */
+.st-key-candidate_details_panel {
+    background: #f8fafc;
+}
+
+.st-key-candidate_details_panel label,
+.st-key-candidate_details_panel [data-testid="stWidgetLabel"] {
+    color: #334155 !important;
+    font-weight: 650 !important;
+    opacity: 1 !important;
+}
+
+.st-key-candidate_details_panel input:disabled,
+.st-key-candidate_details_panel textarea:disabled {
+    color: #172b4d !important;
+    -webkit-text-fill-color: #172b4d !important;
+    opacity: 1 !important;
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    font-size: .95rem !important;
+    line-height: 1.6 !important;
+}
+
+.st-key-candidate_details_panel input:disabled {
+    font-weight: 550 !important;
+}
+
+.st-key-candidate_details_panel textarea:disabled {
+    resize: vertical;
+}
+[data-testid="stSegmentedControl"] { margin-bottom: 1rem; }
+
+/* O modal usa quase toda a largura disponível e rolagem própria. */
+[data-testid="stDialog"] [role="dialog"],
+div[role="dialog"]:has([data-testid="stDialogContent"]) {
+    box-sizing: border-box;
+    width: calc(100vw - 1rem) !important;
+    max-width: calc(100vw - 1rem) !important;
+}
+
+[data-testid="stDialog"] [data-testid="stDialogContent"] {
+    max-height: 78vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Conteúdo textual do currículo deve quebrar dentro do modal. */
+[data-testid="stDialog"] [data-testid="stMarkdownContainer"],
+[data-testid="stDialog"] [data-testid="stAlert"] {
+    box-sizing: border-box;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+[data-testid="stDialog"] table {
+    display: table !important;
+    table-layout: fixed !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+[data-testid="stDialog"] th,
+[data-testid="stDialog"] td {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    vertical-align: top;
+}
+
+[data-testid="stDialog"] p,
+[data-testid="stDialog"] li {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* Painel único dos detalhes do currículo, sem layouts internos do Streamlit. */
+.resume-details-panel {
+    box-sizing: border-box;
+    width: calc(100vw - 7rem);
+    max-width: calc(100vw - 7rem);
+    min-width: 0;
+    color: var(--ink);
+    overflow: hidden;
+}
+
+.resume-details-header { margin-bottom: 1.2rem; }
+.resume-details-header h2 { margin: 0 0 .25rem; font-size: 1.35rem; }
+.resume-details-header span { color: var(--muted); font-size: .85rem; }
+.resume-contact-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+}
+.resume-contact-grid > div { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.resume-contact-grid span { overflow-wrap: anywhere; word-break: break-word; }
+.resume-details-panel section { margin-top: 1.15rem; min-width: 0; }
+.resume-details-panel h3 { margin: 0 0 .5rem; font-size: 1rem; }
+.resume-details-panel p {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    line-height: 1.65;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+}
+.resume-summary {
+    padding: .9rem 1rem;
+    border-radius: 9px;
+    background: #edf5ff;
+    color: #1746a2;
+}
+
+@media (max-width: 700px) {
+    .resume-details-panel {
+        width: calc(100vw - 3rem);
+        max-width: calc(100vw - 3rem);
+    }
+    .resume-contact-grid { grid-template-columns: 1fr; }
+}
+
+[data-testid="stDialog"] .stButton > button {
+    min-height: 2.1rem;
+    padding: .25rem .65rem;
+    font-size: .82rem;
+    white-space: nowrap;
+}
+
+[data-testid="stDialog"] .stButton {
+    display: flex;
+    justify-content: center;
+}
+
+/* Faixa semanal nativa: sete cartões fixos com rolagem horizontal real. */
+[data-testid="stDialog"] .st-key-calendar_week_scroll {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding-bottom: .75rem;
+    scrollbar-width: auto;
+    scrollbar-color: var(--accent) #e8edf5;
+}
+
+[data-testid="stDialog"] .st-key-calendar_week_scroll::-webkit-scrollbar {
+    height: 12px;
+}
+
+[data-testid="stDialog"] .st-key-calendar_week_scroll::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 999px;
+}
+
+[data-testid="stDialog"] .day-heading.selecionado {
+    margin-inline: -.3rem;
+    padding-inline: .5rem;
+    border-radius: 8px 8px 0 0;
+    border-bottom-color: var(--accent);
+    background: #edf1ff;
+    box-shadow: inset 0 0 0 1px #d9e1ff;
+}
+
+.selected-availability {
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+    margin-top: 1.2rem;
+    padding: .9rem 1rem;
+    border: 1px solid #cfe8dc;
+    border-radius: 10px;
+    background: #effaf5;
+    color: #39725d;
+    font-size: .875rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+    [data-testid="stDialog"] [role="dialog"] {
+        width: calc(100vw - .5rem) !important;
+        max-width: calc(100vw - .5rem) !important;
+    }
+    [data-testid="stDialog"] .stButton > button {
+        min-width: 2rem;
+        padding-inline: .45rem;
+    }
+    .calendar-grid {
+        grid-template-columns: repeat(7, 190px);
+    }
+}
+
+@media (max-width: 800px) {
+    .block-container { padding-top: 1.5rem; }
+    h1 { font-size: 1.85rem !important; }
 }
