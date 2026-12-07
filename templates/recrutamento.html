@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ abas[aba] }} · Central de Recrutamento</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:#192a45;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:24px}nav,.linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+a{color:#2545a4}nav a,button{padding:8px 14px;border-radius:8px}nav a[aria-current],button{background:#2847ad;color:white}
+button{border:0;cursor:pointer}article,form,details,.aviso{background:white;border:1px solid #d5deec;border-radius:10px;padding:14px;margin:12px 0}
+label{display:block;margin:8px 0}input,select,textarea{display:block;width:100%;padding:8px;border:1px solid #7889a2;border-radius:5px;font:inherit}
+input[type=checkbox]{display:inline;width:auto}textarea{min-height:90px}summary{cursor:pointer}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.selecionado{background:#e7edff}.erro{background:#fff0ef;color:#8f1e17}.texto{white-space:pre-wrap;overflow-wrap:anywhere}meter{width:100%}
+</style>
+<main>
+<header><h1>Central de Recrutamento</h1></header>
+<nav aria-label="Área de trabalho">
+{% for chave, titulo in abas.items() %}<a href="{{ url_for('pagina', aba=chave) }}" {% if chave == aba %}aria-current="page"{% endif %}>{{ titulo }}</a>{% endfor %}
+</nav>
+<h2>{{ abas[aba] }}</h2>
+{% for tipo, mensagem in resultados %}<p class="aviso texto {{ 'erro' if tipo == 'erro' else '' }}" role="status">{{ mensagem }}</p>{% endfor %}
+
+{% if aba == 'agenda' %}
+{% if dia %}
+<div class="linha">
+<a href="?dia={{ anterior }}">← Dia anterior</a>
+<a href="{{ url_for('pagina', aba=aba) }}">Hoje</a>
+<a href="?dia={{ proximo }}">Próximo dia →</a>
+</div>
+<form method="get"><label>Ir para data <input type="date" name="dia" value="{{ dia }}" required></label><button>Ver semana</button></form>
+<div class="grade">
+{% for data in dias %}
+<article class="{{ 'selecionado' if data == dia else '' }}">
+<a href="?dia={{ data }}">{{ ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'][loop.index0] }} {{ data.strftime('%d/%m') }}</a>
+{% for evento in eventos if (evento.start.dateTime or evento.start.date or '')[:10] == data|string %}
+<p>{{ evento.start.dateTime[11:16] if evento.start.dateTime else 'Dia inteiro' }} · {{ evento.summary or 'Compromisso' }}</p>
+{% else %}<p>Nenhum compromisso</p>{% endfor %}
+</article>
+{% endfor %}
+</div>
+<p><strong>Horários livres de {{ dia.strftime('%d/%m') }} para entrevistas de 60 min</strong><br>{{ livres|join(' · ') or 'Nenhum horário livre.' }}</p>
+{% endif %}
+{% for acao, titulo in [('agendar','Agendar'), ('remarcar','Remarcar'), ('cancelar','Cancelar')] %}
+<details><summary>{{ titulo }} entrevista</summary>
+<form method="post">
+<input type="hidden" name="acao" value="{{ acao }}">
+<label>Nome do candidato <input name="nome" required></label>
+{% if acao == 'agendar' %}
+<label>E-mail <input name="email" type="email" required></label><label>Vaga <input name="vaga"></label>
+{% endif %}
+{% if acao != 'cancelar' %}
+<label>Data e horário <input type="datetime-local" name="inicio" required></label>
+<label>Duração <select name="duracao">{% for minutos in [30,45,60,90] %}<option>{{ minutos }}</option>{% endfor %}</select></label>
+{% endif %}
+<button>{{ titulo }} entrevista</button>
+</form></details>
+{% endfor %}
+{% endif %}
+
+{% if aba in ['agenda','assistente'] %}
+<form method="post" enctype="multipart/form-data">
+<input type="hidden" name="acao" value="upload">
+<label>Currículo em PDF ou DOCX <input type="file" name="curriculo" accept=".pdf,.docx" required></label>
+<button>Extrair e salvar currículo</button>
+</form>
+{% endif %}
+{% if aba == 'assistente' %}
+<form method="post"><input type="hidden" name="acao" value="assistente">
+<label>Instruções <textarea name="pedido" required>{{ request.form.get('pedido', '') }}</textarea></label>
+<button>Processar solicitação</button></form>
+{% endif %}
+
+{% if aba == 'candidatos' %}
+<form method="get">
+<label>Nome ou e-mail <input name="busca" value="{{ request.args.get('busca','') }}"></label>
+<label>Vaga <input name="vaga" value="{{ request.args.get('vaga','') }}"></label>
+<label>Etapa <select name="etapa"><option value="">Todas</option>{% for etapa in etapas %}<option {% if request.args.get('etapa') == etapa %}selected{% endif %}>{{ etapa }}</option>{% endfor %}</select></label>
+<button>Pesquisar</button>
+</form>
+{% endif %}
+{% if aba in ['candidatos','resumo'] %}
+{% for item in candidatos %}
+<p><a href="{{ url_for('pagina', aba=aba, id=item.id) }}">{{ item.nome or 'Sem nome' }} · {{ item.vaga or 'Sem vaga' }}</a></p>
+{% else %}<p>Nenhum candidato disponível.</p>{% endfor %}
+{% endif %}
+{% if candidato %}
+<article><h3>{{ candidato.nome }}</h3><p>{{ candidato.email or 'E-mail indisponível' }} · {{ candidato.etapa }}</p>
+{% if aba == 'resumo' %}
+{% for campo, rotulo in [('telefone','Telefone'),('resumo','Resumo extraído'),('experiencias','Experiências'),('habilidades','Habilidades'),('formacao','Formação')] %}
+<h4>{{ rotulo }}</h4><p class="texto">{{ candidato[campo] or 'Não informado' }}</p>
+{% endfor %}
+<form method="post"><input type="hidden" name="acao" value="resumo"><input type="hidden" name="id" value="{{ candidato.id }}"><label>Foco da análise <input name="foco"></label><button>Gerar resumo</button></form>
+{% if resumo %}<h4>Resumo RAG</h4><p class="texto">{{ resumo }}</p>{% endif %}
+{% else %}
+<form method="post"><input type="hidden" name="acao" value="mover"><input type="hidden" name="id" value="{{ candidato.id }}">
+<label>Etapa <select name="etapa">{% for etapa in etapas %}<option {% if etapa == candidato.etapa %}selected{% endif %}>{{ etapa }}</option>{% endfor %}</select></label>
+<label>Responsável <input name="responsavel" value="{{ candidato.responsavel or '' }}"></label><label>Observação <textarea name="observacao"></textarea></label>
+<button>Atualizar etapa</button></form>
+<h4>Histórico</h4>
+{% for movimento in historico %}<p>{{ movimento.etapa_anterior }} → {{ movimento.etapa_nova }} · {{ movimento.observacao or '' }}</p>{% else %}<p>Sem movimentações.</p>{% endfor %}
+<details><summary>Enviar e-mail</summary>
+<form method="post"><input type="hidden" name="acao" value="email"><input type="hidden" name="id" value="{{ candidato.id }}">
+<label>Assunto <input name="assunto" required></label><label>Mensagem <textarea name="mensagem" required></textarea></label>
+<label><input type="checkbox" name="aprovar" value="sim" required> Revisei e aprovo o envio para {{ candidato.email }}</label><button>Enviar e-mail</button></form></details>
+{% endif %}
+</article>
+{% endif %}
+{% if aba == 'pipeline' %}
+<div class="grade">{% for etapa in etapas %}<article><h3>{{ etapa }}</h3>
+{% for item in candidatos if (item.etapa or 'Inscrito') == etapa %}<p><a href="{{ url_for('pagina', aba='candidatos', id=item.id) }}">{{ item.nome or 'Sem nome' }}</a><br>{{ item.vaga or 'Sem vaga' }}</p>{% else %}<p>Sem candidatos.</p>{% endfor %}
+</article>{% endfor %}</div>
+{% endif %}
+{% if aba == 'dashboard' and indicadores %}
+<p>{{ indicadores.total }} candidatos · {{ indicadores.movimentacoes }} movimentações</p>
+{% for etapa, quantidade in indicadores.etapas.items() %}
+<label>{{ etapa }} · {{ quantidade }} <meter min="0" max="{{ [indicadores.total,1]|max }}" value="{{ quantidade }}">{{ quantidade }}</meter></label>
+{% endfor %}
+<p>Conversão em contratação: {{ '%.1f'|format(100 * indicadores.etapas.get('Contratado',0) / ([indicadores.total,1]|max)) }}%</p>
+{% endif %}
+</main>
+</html>
