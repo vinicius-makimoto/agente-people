@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% set titulos={'login':'Entrar','cadastro':'Criar conta','recuperar':'Recuperar senha','redefinir':'Definir nova senha'} %}
+<title>{{ titulos[tela] }} · Agente People</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Wix+Madefor+Display:wght@600;700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f9;color:#12233d;font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+header{background:#12233d;color:#fff;padding:1rem 1.5rem}
+.marca{display:flex;align-items:center;gap:.65rem;font:800 1.2rem "Wix Madefor Display",system-ui,sans-serif}
+.marca i{display:grid;place-items:center;width:2rem;height:2rem;border-radius:.6rem;background:#0061dc;font-size:1rem}
+main{width:min(420px,calc(100% - 2rem));margin:clamp(1.5rem,8vh,5rem) auto;padding:1.5rem;background:#fff;border:1px solid #d8e3f1;border-radius:12px}
+h1{margin:0 0 1rem;font:700 1.65rem "Wix Madefor Display",system-ui,sans-serif}
+label{display:block;margin-bottom:1rem;font-weight:600}
+input:not([type=hidden]),button{display:block;width:100%;padding:.65rem;font:inherit;border:1px solid #a9b9ce;border-radius:8px}
+input:not([type=hidden]){margin-top:.35rem}
+button{background:#0061dc;border-color:#0061dc;color:#fff;cursor:pointer;font-weight:650}
+button:hover{background:#00429a;border-color:#00429a}
+:is(a,button,input):focus-visible{outline:2px solid #0061dc;outline-offset:2px}
+nav{display:flex;gap:.75rem 1rem;flex-wrap:wrap;margin-top:1rem;font-size:.9rem}
+a{color:#0057be}.erro,[role=status]{padding:.65rem;border-radius:8px}.erro{color:#690005;background:#ffedea}[role=status]{color:#003916;background:#eaf7ee}
+</style>
+<style>
+.login-layout{
+    display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:1rem;
+    background:#edf0ff url("{{ url_for('arte_login') }}") center center / cover no-repeat;
+    /* A imagem de 1200 px inclui margens pretas de 40 px nas laterais. */
+    background-size:max(107.25%, calc(100dvh * 1200 / 630)) auto;
+}
+.login-layout main{margin:0;width:min(420px,100%);box-shadow:0 12px 36px rgb(18 35 61 / 22%)}
+.login-layout .marca{color:#12233d;padding-bottom:1rem;margin-bottom:1.25rem;border-bottom:1px solid #d8e3f1}
+.login-layout .marca i{color:#fff}
+</style>
+{% if tela == 'login' and tem_arte %}
+<div class="login-layout">
+{% else %}
+<header><span class="marca"><i class="bi bi-people-fill" aria-hidden="true"></i> Agente People</span></header>
+{% endif %}
+<main>
+{% if tela == 'login' and tem_arte %}<div class="marca"><i class="bi bi-people-fill" aria-hidden="true"></i> Agente People</div>{% endif %}
+<h1>{{ titulos[tela] }}</h1>
+{% if erro %}<p class="erro" role="alert">{{ erro }}</p>{% endif %}
+{% if mensagem %}<p role="status">{{ mensagem }}</p>{% endif %}
+{% if tela != 'redefinir' or token_hash %}
+<form method="post" action="{{ url_for('autenticacao', tela=tela) }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+{% if tela == 'redefinir' %}<input type="hidden" name="token_hash" value="{{ token_hash }}">{% endif %}
+{% if tela == 'cadastro' %}<label>Nome <input name="nome" autocomplete="name" maxlength="120" required></label>{% endif %}
+{% if tela != 'redefinir' %}<label>E-mail <input type="email" name="email" autocomplete="email" required></label>{% endif %}
+{% if tela != 'recuperar' %}<label>{{ 'Nova senha' if tela == 'redefinir' else 'Senha' }} <input type="password" name="senha" autocomplete="{{ 'current-password' if tela == 'login' else 'new-password' }}" required></label>{% endif %}
+{% if tela in ['cadastro','redefinir'] %}<label>Confirme a senha <input type="password" name="confirmacao" autocomplete="new-password" minlength="8" required></label>{% endif %}
+<button>{{ 'Enviar link de recuperação' if tela == 'recuperar' else titulos[tela] }}</button>
+</form>
+{% else %}<p>Abra o link recebido por e-mail ou solicite um novo.</p>{% endif %}
+<nav aria-label="Opções de acesso">
+{% if tela == 'login' %}<a href="{{ url_for('autenticacao', tela='cadastro') }}">Criar conta</a>{% else %}<a href="{{ url_for('autenticacao', tela='login') }}">Voltar para entrar</a>{% endif %}
+{% if tela in ['login','redefinir'] %}<a href="{{ url_for('autenticacao', tela='recuperar') }}">Esqueci minha senha</a>{% endif %}
+</nav>
+</main>
+{% if tela == 'login' and tem_arte %}</div>{% endif %}
+</html>

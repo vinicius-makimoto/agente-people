@@ -1,0 +1,70 @@
+%PDF-1.4
+%âãÏÓ
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 3568 >>
+stream
+0.965 0.973 0.980 rg 0 709 595 133 re f
+0.120 0.390 0.550 rg 0 704 595 5 re f
+0.090 0.140 0.200 rg BT /F2 20 Tf 1 0 0 1 48.0 794.0 Tm (Marina Azevedo Nogueira) Tj ET
+0.120 0.390 0.550 rg BT /F2 10 Tf 1 0 0 1 48.0 773.0 Tm (ANALISTA DE DADOS) Tj ET
+0.280 0.330 0.380 rg BT /F1 9 Tf 1 0 0 1 48.0 752.0 Tm (Tecnologia e dados  |  São Paulo - SP) Tj ET
+0.280 0.330 0.380 rg BT /F1 8.5 Tf 1 0 0 1 48.0 733.0 Tm (marina.nogueira@example.com  |  +55 \(11\) 00000-0001) Tj ET
+0.420 0.450 0.490 rg BT /F2 7.2 Tf 1 0 0 1 48.0 718.0 Tm (CURRÍCULO FICTÍCIO - DADOS CRIADOS PARA TESTE DE SISTEMA RAG) Tj ET
+0.120 0.390 0.550 rg BT /F2 9.2 Tf 1 0 0 1 48.0 678.0 Tm (RESUMO PROFISSIONAL) Tj ET
+0.120 0.390 0.550 RG 0.7 w 48 671.0 m 547 671.0 l S
+0.160 0.190 0.230 rg BT /F1 8.5 Tf 1 0 0 1 48.0 655.0 Tm (Profissional de dados com 4 anos de experiência em análise operacional, construção de dashboards) Tj ET
+0.160 0.190 0.230 rg BT /F1 8.5 Tf 1 0 0 1 48.0 643.0 Tm (e integração de bases. Atua da coleta à comunicação dos resultados, com foco em indicadores de) Tj ET
+0.160 0.190 0.230 rg BT /F1 8.5 Tf 1 0 0 1 48.0 631.0 Tm (negócio e qualidade da informação.) Tj ET
+0.120 0.390 0.550 rg BT /F2 9.2 Tf 1 0 0 1 48.0 614.0 Tm (EXPERIÊNCIA PROFISSIONAL) Tj ET
+0.120 0.390 0.550 RG 0.7 w 48 607.0 m 547 607.0 l S
+0.120 0.170 0.220 rg BT /F2 8.5 Tf 1 0 0 1 48.0 591.0 Tm (Analista de Dados | Horizonte Logística \(fictícia\) | 2023 - atual) Tj ET
+0.160 0.190 0.230 rg BT /F1 8.2 Tf 1 0 0 1 56.0 579.0 Tm (Desenvolve relatórios em Power BI para operações de transporte. Automatizou a consolidação semanal) Tj ET
+0.160 0.190 0.230 rg BT /F1 8.2 Tf 1 0 0 1 56.0 568.0 Tm (de dados, reduzindo o fechamento de 6 horas para 90 minutos. Monitora SLA, entregas no prazo, custo) Tj ET
+0.160 0.190 0.230 rg BT /F1 8.2 Tf 1 0 0 1 56.0 557.0 Tm (por rota e divergências cadastrais.) Tj ET
+0.120 0.170 0.220 rg BT /F2 8.5 Tf 1 0 0 1 48.0 542.0 Tm (Assistente de BI | Ponto Norte Varejo \(fictícia\) | 2021 - 2023) Tj ET
+0.160 0.190 0.230 rg BT /F1 8.2 Tf 1 0 0 1 56.0 530.0 Tm (Consultou bases SQL, tratou planilhas e apoiou análises de vendas, estoque e campanhas. Documentou) Tj ET
+0.160 0.190 0.230 rg BT /F1 8.2 Tf 1 0 0 1 56.0 519.0 Tm (regras de negócio e validou números com as equipes comercial e financeira.) Tj ET
+0.120 0.390 0.550 rg BT /F2 9.2 Tf 1 0 0 1 48.0 504.0 Tm (COMPETÊNCIAS) Tj ET
+0.120 0.390 0.550 RG 0.7 w 48 497.0 m 547 497.0 l S
+0.160 0.190 0.230 rg BT /F1 8.2 Tf 1 0 0 1 48.0 481.0 Tm (SQL \(PostgreSQL e SQL Server\), Excel avançado, Power BI, DAX, Power Query, Python básico \(pandas\),) Tj ET
+0.160 0.190 0.230 rg BT /F1 8.2 Tf 1 0 0 1 48.0 470.0 Tm (modelagem dimensional, ETL, qualidade de dados e storytelling.) Tj ET
+0.120 0.390 0.550 rg BT /F2 9.2 Tf 1 0 0 1 48.0 455.0 Tm (FORMAÇÃO) Tj ET
+0.120 0.390 0.550 RG 0.7 w 48 448.0 m 547 448.0 l S
+0.160 0.190 0.230 rg BT /F1 8.2 Tf 1 0 0 1 48.0 432.0 Tm (Tecnologia em Banco de Dados | Instituto Metropolitano \(fictício\) | 2021) Tj ET
+0.120 0.390 0.550 rg BT /F2 9.2 Tf 1 0 0 1 48.0 417.0 Tm (CURSOS E IDIOMAS) Tj ET
+0.120 0.390 0.550 RG 0.7 w 48 410.0 m 547 410.0 l S
+0.160 0.190 0.230 rg BT /F1 8.2 Tf 1 0 0 1 48.0 394.0 Tm (Fundamentos de Engenharia de Dados \(2024\); Power BI para Análise de Negócios \(2023\). Inglês) Tj ET
+0.160 0.190 0.230 rg BT /F1 8.2 Tf 1 0 0 1 48.0 383.0 Tm (intermediário.) Tj ET
+0.6 0.6 0.6 RG 0.5 w 48 38 m 547 38 l S
+0.380 0.400 0.430 rg BT /F1 7 Tf 1 0 0 1 48.0 24.0 Tm (Perfil demonstrativo. Empresas, instituições, contatos, registros e resultados são inteiramente fictícios.) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000000354 00000 n 
+0000000456 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+4075
+%%EOF

@@ -149,6 +149,11 @@ def buscar_evento_entrevista(nome_candidato):
                  and "entrevista" in evento.get("summary", "").casefold()), None)
 
 
+def obter_evento_agenda(evento_id):
+    servico = build('calendar', 'v3', credentials=autenticar_google())
+    return servico.events().get(calendarId='primary', eventId=evento_id).execute()
+
+
 def remarcar_entrevista(evento_id, data_hora_inicio, data_hora_fim):
     """Atualiza os horários de um evento e avisa os participantes."""
     servico = build('calendar', 'v3', credentials=autenticar_google())
