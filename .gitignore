@@ -20,6 +20,10 @@ token_gmail.json
 /curriculos/
 /img/Captura de tela*
 
+# Cópias locais da interface mantida em codex/streamlit
+/main.py
+/styles.css
+
 # Logs
 *.log
 
