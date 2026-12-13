@@ -16,6 +16,10 @@ credentials.json
 token.json
 token_gmail.json
 
+# Materiais locais de teste e capturas de tela
+/curriculos/
+/img/Captura de tela*
+
 # Logs
 *.log
 

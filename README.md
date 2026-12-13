@@ -65,4 +65,4 @@ No Google Cloud, habilite as APIs Calendar, Sheets e Gmail. Salve as credenciais
 
 ## Dados e testes
 
-Os currículos de teste são fictícios. Para testar convites e mensagens, use somente endereços autorizados. As contas Flask identificam usuários individuais, mas os candidatos e a agenda são compartilhados na configuração atual. Mantenha chaves, credenciais, tokens e currículos reais fora do Git.
+Use currículos fictícios nos testes e mantenha os PDFs na pasta local `curriculos/`. Para testar convites e mensagens, use somente endereços autorizados. As contas Flask identificam usuários individuais, mas os candidatos e a agenda são compartilhados na configuração atual. Mantenha chaves, credenciais, tokens e currículos fora do Git.
